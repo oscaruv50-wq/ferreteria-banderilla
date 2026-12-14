@@ -83,7 +83,7 @@ function renderizarCatalogo(hacerScroll = false) {
 
     grid.innerHTML = pagina.map(p => `
         <div class="tarjeta-producto">
-            <a href="producto?id=${p.id}" class="imagen-producto">
+            <a href="producto.html?id=${p.id}" class="imagen-producto">
                 <img src="${p.imagen || 'placeholder.png'}" alt="${p.nombre}" class="foto-catalogo"
                      onerror="this.style.display='none'">
             </a>
@@ -91,7 +91,7 @@ function renderizarCatalogo(hacerScroll = false) {
             <p class="descripcion">${p.descripcion || 'Sin descripción disponible.'}</p>
             <div class="precio">$${p.precio.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</div>
             <div class="tarjeta-acciones">
-                <a href="producto?id=${p.id}" class="btn-ver-detalle">Ver detalle</a>
+                <a href="producto.html?id=${p.id}" class="btn-ver-detalle">Ver detalle</a>
                 <button class="btn-cotizar" id="btn-${p.id}" onclick="agregarAlCarrito(${p.id})">
                     + Carrito
                 </button>
