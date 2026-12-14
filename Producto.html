@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Producto — Ferretería Banderilla</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/producto.css">
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="barra-superior">
+        <div class="contenido-texto">
+            <h1>Ferreteria y comercializadora de Banderilla</h1>
+            <p>La ferreteria con mejor precio de la región</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center; flex-shrink:0;">
+            <button class="btn-abrir-carrito" onclick="window.location.href='index.html'">
+                ← Volver al catálogo
+            </button>
+            <button class="btn-abrir-carrito" onclick="toggleCarrito()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                Carrito
+                <span class="carrito-badge" id="carrito-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+        <a href="index.html">Catálogo</a>
+        <span>›</span>
+        <span id="bc-categoria">Herramientas</span>
+        <span>›</span>
+        <span id="bc-nombre">Producto</span>
+    </div>
+
+    <!-- CONTENIDO DEL PRODUCTO -->
+    <main class="detalle-principal">
+
+        <!-- COLUMNA IZQUIERDA: Galería -->
+        <div class="detalle-imagen">
+
+            <!-- Miniaturas a la izquierda -->
+            <div class="galeria-miniaturas" id="galeria-miniaturas"></div>
+
+            <!-- Imagen principal -->
+            <div class="imagen-grande" id="imagen-grande">
+                <img id="img-producto" src="" alt="" class="foto-detalle">
+                <div class="img-placeholder" id="img-placeholder">📦</div>
+            </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: Info -->
+        <div class="detalle-info">
+            <div class="cat-badge" id="det-categoria">Herramienta</div>
+            <h2 class="det-nombre" id="det-nombre">Cargando producto...</h2>
+            <div class="det-sku" id="det-sku">SKU: —</div>
+
+            <div class="det-precio" id="det-precio">$0.00</div>
+
+            <hr class="det-divider">
+
+            <div class="specs-section">
+                <div class="specs-titulo">Especificaciones técnicas</div>
+                <table class="specs-tabla" id="det-specs">
+                    <tr><td colspan="2" style="color:#a0aec0; padding: 12px 0;">Cargando especificaciones...</td></tr>
+                </table>
+            </div>
+
+            <div class="det-acciones">
+                <div class="cantidad-ctrl">
+                    <button class="qty-btn" onclick="cambiarCantidadDetalle(-1)" aria-label="Quitar uno">−</button>
+                    <span class="qty-numero" id="det-cantidad">1</span>
+                    <button class="qty-btn" onclick="cambiarCantidadDetalle(1)" aria-label="Agregar uno">+</button>
+                </div>
+                <button class="btn-agregar-detalle" id="btn-agregar" onclick="agregarAlCarrito()">
+                    Agregar al carrito
+                </button>
+            </div>
+
+            <div class="det-nota">
+                <span>💳</span> Pago en efectivo en tienda
+            </div>
+        </div>
+
+    </main>
+
+    <!-- OVERLAY Y PANEL DEL CARRITO -->
+    <div class="carrito-overlay" id="carrito-overlay" onclick="toggleCarrito()"></div>
+
+    <aside class="carrito-panel" id="carrito-panel" aria-label="Carrito de pedido">
+        <div class="carrito-header">
+            <span class="carrito-titulo">Tu Pedido</span>
+            <button class="carrito-cerrar" onclick="toggleCarrito()" aria-label="Cerrar carrito">✕</button>
+        </div>
+        <div class="carrito-items" id="carrito-items">
+            <p class="carrito-vacio">Tu carrito está vacío.<br>Agrega productos del catálogo.</p>
+        </div>
+        <div class="carrito-footer" id="carrito-footer" style="display: none;">
+            <div class="carrito-total-row">
+                <span class="carrito-total-label">Total estimado</span>
+                <span class="carrito-total-valor" id="carrito-total">$0</span>
+            </div>
+            <button class="btn-generar-pedido" onclick="generarPedido()">Generar Pedido</button>
+            <button class="btn-vaciar" onclick="vaciarCarrito()">Vaciar carrito</button>
+        </div>
+    </aside>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- MODAL DE PEDIDO -->
+    <div class="modal-overlay" id="modal-overlay" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-titulo">Resumen de Pedido</span>
+                <button class="carrito-cerrar" onclick="cerrarModal()" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn-generar-pedido" onclick="compartirWhatsApp()">Enviar por WhatsApp</button>
+                <button class="btn-vaciar" onclick="cerrarModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/carrito.js"></script>
+    <script src="js/producto.js"></script>
+</body>
+</html>

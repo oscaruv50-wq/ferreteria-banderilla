@@ -1,0 +1,4 @@
+*.xls
+*.xlsx
+codigos_truper.txt
+node_modules/
