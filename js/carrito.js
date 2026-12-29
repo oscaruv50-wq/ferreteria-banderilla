@@ -31,9 +31,7 @@ fetch('data/productos.json')
     .then(res => res.json())
     .then(data => {
         productos = data;
-        productosFiltrados = [...productos];
-        renderizarCatalogo();
-        renderizarPaginacion();
+        aplicarBusqueda();
         // Avisar a producto.js que los datos ya están listos
         document.dispatchEvent(new CustomEvent('productosListos'));
     })
@@ -47,22 +45,56 @@ fetch('data/productos.json')
 // BUSCADOR
 // ============================================
 
+// Quita acentos y mayúsculas: "Tubería" → "tuberia"
+function normalizar(texto) {
+    return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// Palabras que no ayudan a buscar
+const PALABRAS_VACIAS = ['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'y', 'en'];
+
+// Busca por palabras sueltas, en cualquier orden, y acepta plurales
+function buscarProductos(texto) {
+    const todas = normalizar(texto).split(/\s+/).filter(Boolean);
+    const utiles = todas.filter(p => !PALABRAS_VACIAS.includes(p));
+    const palabras = utiles.length > 0 ? utiles : todas;
+    if (palabras.length === 0) return [...productos];
+
+    // "brocas" → también "broca"; "conectores" → también "conector"
+    const variantes = palabras.map(p => {
+        const v = [p];
+        if (p.length > 3 && p.endsWith('s')) v.push(p.slice(0, -1));
+        if (p.length > 5 && p.endsWith('es')) v.push(p.slice(0, -2));
+        return v;
+    });
+
+    const resultados = [];
+    productos.forEach(p => {
+        const nombre = ' ' + normalizar(p.nombre);
+        const todo = nombre + ' ' + normalizar(p.categoria) + ' ' + normalizar(p.sku);
+        if (!variantes.every(v => v.some(x => todo.includes(x)))) return;
+
+        // Primero los que empiezan con lo buscado, luego palabra completa, luego el resto
+        let orden = 2;
+        if (variantes.every(v => v.some(x => todo.includes(' ' + x)))) orden = 1;
+        if (orden === 1 && variantes[0].some(x => nombre.startsWith(' ' + x))) orden = 0;
+        resultados.push({ p, orden });
+    });
+
+    return resultados.sort((a, b) => a.orden - b.orden).map(r => r.p);
+}
+
+function aplicarBusqueda() {
+    const input = document.getElementById('buscador');
+    productosFiltrados = buscarProductos(input ? input.value : '');
+    paginaActual = 1;
+    renderizarCatalogo();
+    renderizarPaginacion();
+}
+
 function iniciarBuscador() {
     const input = document.getElementById('buscador');
-    if (!input) return;
-    input.addEventListener('input', () => {
-        const query = input.value.trim().toLowerCase();
-        productosFiltrados = query === ''
-            ? [...productos]
-            : productos.filter(p =>
-                p.nombre.toLowerCase().includes(query) ||
-                (p.categoria && p.categoria.toLowerCase().includes(query)) ||
-                (p.sku && p.sku.toLowerCase().includes(query))
-            );
-        paginaActual = 1;
-        renderizarCatalogo();
-        renderizarPaginacion();
-    });
+    if (input) input.addEventListener('input', aplicarBusqueda);
 }
 
 // ============================================
